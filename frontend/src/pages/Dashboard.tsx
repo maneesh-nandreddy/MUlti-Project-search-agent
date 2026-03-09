@@ -1,0 +1,220 @@
+import React, { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+import TerminalFeed from '../components/TerminalFeed';
+import StatsGrid from '../components/StatsGrid';
+import { cn } from '../lib/utils';
+import { API_BASE } from '../lib/api';
+
+const Dashboard = () => {
+    const [jobTitle, setJobTitle] = useState('');
+    const [location, setLocation] = useState('');
+    const [keywords, setKeywords] = useState('');
+    const [status, setStatus] = useState<'idle' | 'searching' | 'evaluating' | 'generating' | 'success'>('idle');
+    const [logs, setLogs] = useState<any[]>([]);
+    const [progress, setProgress] = useState(0);
+
+    const addLog = (message: string, level: 'INFO' | 'SUCCESS' | 'WARN' | 'ERROR' = 'INFO', detail?: string) => {
+        const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        setLogs(prev => [...prev, { timestamp, level, message, detail }]);
+    };
+
+    const startSearch = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!jobTitle || !location) return;
+
+        setStatus('searching');
+        setLogs([]);
+        setProgress(0);
+        addLog('Connecting to Agentic Core...', 'INFO');
+
+        try {
+            const apiBase = API_BASE;
+            const res = await axios.post(`${apiBase}/api/jobs/search`, {
+                job_title: jobTitle,
+                location,
+                keywords: keywords || 'General'
+            });
+            const taskId = res.data.task_id;
+
+            addLog(`Mission accepted. Task ID: ${taskId}`, 'SUCCESS');
+
+            const pollStatus = async () => {
+                try {
+                    const statusRes = await axios.get(`${apiBase}/api/jobs/status/${taskId}`);
+                    const data = statusRes.data;
+
+                    if (data.status === 'SUCCESS') {
+                        setStatus('success');
+                        setProgress(100);
+                        addLog('Mission objectives achieved!', 'SUCCESS', 'Check Resume Gallery for the final output.');
+                    } else if (data.status === 'FAILURE') {
+                        setStatus('idle');
+                        addLog(`Mission failed: ${data.error}`, 'ERROR');
+                    } else if (data.status === 'PROGRESS') {
+                        const meta = data.meta;
+                        if (meta) {
+                            if (meta.progress !== undefined) setProgress(meta.progress);
+                            if (meta.message) {
+                                // Update status based on progress thresholds for the 3-step visualization
+                                if (meta.progress < 40) setStatus('searching');
+                                else if (meta.progress < 75) setStatus('evaluating');
+                                else setStatus('generating');
+
+                                addLog(meta.message, meta.level || 'INFO');
+                            }
+                        }
+                        setTimeout(pollStatus, 1500);
+                    } else {
+                        // PENDING or other states
+                        setTimeout(pollStatus, 2000);
+                    }
+                } catch (e) {
+                    addLog('Network sync error', 'WARN', 'Attempting reconnect...');
+                    setTimeout(pollStatus, 3000);
+                }
+            };
+
+            setTimeout(pollStatus, 1000);
+
+        } catch (error) {
+            addLog('Mission abort: API unreachable', 'ERROR');
+            setStatus('idle');
+        }
+    };
+
+    return (
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {/* Header / Mission Brief */}
+            <header className="flex justify-between items-end border-b border-primary/10 pb-6">
+                <div>
+                    <h2 className="text-3xl font-black text-slate-100 tracking-tight">Mission Control</h2>
+                    <p className="text-slate-400 text-sm mt-1">Orchestrating career automation agents in real-time.</p>
+                </div>
+                <div className="flex items-center gap-4">
+                    <div className="flex -space-x-2">
+                        <div className="w-8 h-8 rounded-full border-2 border-[#0f2023] bg-slate-700" title="Agent Alpha"></div>
+                        <div className="w-8 h-8 rounded-full border-2 border-[#0f2023] bg-slate-600" title="Agent Beta"></div>
+                        <div className="w-8 h-8 rounded-full border-2 border-[#0f2023] bg-primary flex items-center justify-center text-[10px] font-bold text-[#0f2023]">+3</div>
+                    </div>
+                    <button className="bg-primary text-[#0f2023] font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
+                        <span className="material-symbols-outlined text-sm font-bold">add</span> New Mission
+                    </button>
+                </div>
+            </header>
+
+            {/* Launch Section */}
+            <section className="glass-panel rounded-2xl p-8 relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -z-10 group-hover:bg-primary/10 transition-all duration-500"></div>
+                <div className="flex items-center gap-2 mb-8">
+                    <span className="material-symbols-outlined text-primary font-bold">rocket</span>
+                    <h3 className="text-lg font-bold text-slate-100 uppercase tracking-tight">Initiate New Agent</h3>
+                </div>
+                <form onSubmit={startSearch} className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
+                    <div className="space-y-2.5">
+                        <label className="text-xs font-bold text-primary uppercase tracking-widest ml-1">Job Title / Target</label>
+                        <div className="relative">
+                            <span className="material-symbols-outlined absolute left-4 top-3.5 text-slate-500 text-lg">search</span>
+                            <input
+                                value={jobTitle}
+                                onChange={e => setJobTitle(e.target.value)}
+                                className="w-full bg-[#0f2023]/50 border border-primary/20 rounded-xl py-3.5 pl-11 pr-4 text-slate-100 placeholder:text-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none"
+                                placeholder="e.g. Senior Frontend Engineer"
+                                type="text"
+                            />
+                        </div>
+                    </div>
+                    <div className="space-y-2.5">
+                        <label className="text-xs font-bold text-primary uppercase tracking-widest ml-1">Target Location</label>
+                        <div className="relative">
+                            <span className="material-symbols-outlined absolute left-4 top-3.5 text-slate-500 text-lg">location_on</span>
+                            <input
+                                value={location}
+                                onChange={e => setLocation(e.target.value)}
+                                className="w-full bg-[#0f2023]/50 border border-primary/20 rounded-xl py-3.5 pl-11 pr-4 text-slate-100 placeholder:text-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none"
+                                placeholder="e.g. Remote, USA"
+                                type="text"
+                            />
+                        </div>
+                    </div>
+                    <button
+                        type="submit"
+                        disabled={status !== 'idle' && status !== 'success'}
+                        className="bg-primary text-[#0f2023] font-black h-[54px] rounded-xl flex items-center justify-center gap-3 shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
+                    >
+                        <span className="material-symbols-outlined font-black">play_arrow</span>
+                        START MISSION
+                    </button>
+                </form>
+            </section>
+
+            {/* Pipeline Visualization */}
+            <section className="space-y-5">
+                <div className="flex justify-between items-center px-2">
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Active Pipeline Flow</h3>
+                    {status !== 'idle' && (
+                        <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-primary bg-primary/10 px-2.5 py-1 rounded-full font-bold uppercase tracking-tighter border border-primary/20">Alpha-Core Active</span>
+                            <span className="text-[10px] text-slate-400 font-mono tracking-tighter">{progress}% Complete</span>
+                        </div>
+                    )}
+                </div>
+                <div className="relative glass-panel rounded-2xl p-10 flex justify-between items-center overflow-hidden">
+                    <div className="absolute top-1/2 left-0 w-full h-1 bg-slate-800 -translate-y-1/2 z-0 mx-10 max-w-[calc(100%-80px)] rounded-full">
+                        <div
+                            className="h-full bg-primary transition-all duration-1000 shadow-[0_0_15px_rgba(7,182,213,0.5)]"
+                            style={{ width: `${progress}%` }}
+                        ></div>
+                    </div>
+
+                    <StepItem
+                        icon="dataset"
+                        label="Scraping"
+                        status={status === 'evaluating' || status === 'generating' || status === 'success' ? 'complete' : status === 'searching' ? 'active' : 'queued'}
+                    />
+                    <StepItem
+                        icon="psychology"
+                        label="Evaluating"
+                        status={status === 'generating' || status === 'success' ? 'complete' : status === 'evaluating' ? 'active' : 'queued'}
+                    />
+                    <StepItem
+                        icon="edit_note"
+                        label="Tailoring"
+                        status={status === 'success' ? 'complete' : status === 'generating' ? 'active' : 'queued'}
+                    />
+                </div>
+            </section>
+
+            {/* Logs & Stats */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div className="lg:col-span-8">
+                    <TerminalFeed logs={logs} isActive={status !== 'idle' && status !== 'success'} />
+                </div>
+                <div className="lg:col-span-4 self-end">
+                    <StatsGrid />
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const StepItem = ({ icon, label, status }: { icon: string, label: string, status: 'complete' | 'active' | 'queued' }) => (
+    <div className={cn(
+        "relative z-10 flex flex-col items-center gap-4 transition-all duration-500",
+        status === 'queued' && "opacity-30 grayscale"
+    )}>
+        <div className={cn(
+            "w-14 h-14 rounded-full flex items-center justify-center transition-all duration-500",
+            status === 'complete' ? "bg-primary text-[#0f2023] shadow-[0_0_20px_rgba(7,182,213,0.3)]" :
+                status === 'active' ? "bg-primary text-[#0f2023] animate-pulse shadow-[0_0_30px_rgba(7,182,213,0.6)]" :
+                    "bg-slate-800 text-slate-500 border border-slate-700"
+        )}>
+            <span className="material-symbols-outlined font-black text-2xl">{icon}</span>
+        </div>
+        <div className="text-center">
+            <p className={cn("text-sm font-bold", status === 'active' ? "text-primary" : "text-slate-100")}>{label}</p>
+            <p className="text-[10px] text-primary uppercase font-bold tracking-widest mt-0.5">{status}</p>
+        </div>
+    </div>
+);
+
+export default Dashboard;
