@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+*.db
+*.sqlite3
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Environments
+.env
+.env.local
+
+# Node
+node_modules/
+dist/
+dist-ssr
+*.local
+
+# Editor
+.vscode/
+.idea/
+
+# Temp/Output
+backend/test_output.pdf
+backend/test_latex.py

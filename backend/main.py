@@ -1,6 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.routes import router
+import models
+from database import engine
+
+# Create database tables
+models.Base.metadata.create_all(bind=engine)
+print(f"--- Database Initialized: {engine.url} ---")
 
 app = FastAPI(title="Job Agent Network API", description="AI Multi-Agent Job Search & Resume Tailoring", version="1.0.0")
 

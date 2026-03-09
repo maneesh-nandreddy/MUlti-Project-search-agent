@@ -17,3 +17,12 @@ celery_app.conf.update(
     timezone="UTC",
     enable_utc=True,
 )
+
+# Automated Pipeline: Run daily at 00:00 UTC
+celery_app.conf.beat_schedule = {
+    "daily-job-search-mission": {
+        "task": "worker.tasks.run_periodic_job_search",
+        "schedule": 86400.0, # Every 24 hours
+        "args": ("Senior Software Engineer", "Remote", "Python, React, AI")
+    },
+}
