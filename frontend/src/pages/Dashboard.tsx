@@ -103,35 +103,41 @@ const Dashboard = () => {
             </header>
 
             {/* Launch Section */}
-            <section className="glass-panel rounded-2xl p-8 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -z-10 group-hover:bg-primary/10 transition-all duration-500"></div>
-                <div className="flex items-center gap-2 mb-8">
-                    <span className="material-symbols-outlined text-primary font-bold">rocket</span>
+            <section className="glass-panel rounded-2xl p-8 relative overflow-hidden group border-white/5 animate-glow-border">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[100px] -z-10 group-hover:bg-primary/10 transition-all duration-700"></div>
+                <div className="flex items-center gap-3 mb-8">
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                        <span className="material-symbols-outlined text-primary text-sm font-bold">rocket</span>
+                    </div>
                     <h3 className="text-lg font-bold text-slate-100 uppercase tracking-tight">Initiate New Agent</h3>
                 </div>
                 <form onSubmit={startSearch} className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
-                    <div className="space-y-2.5">
-                        <label className="text-xs font-bold text-primary uppercase tracking-widest ml-1">Job Title / Target</label>
-                        <div className="relative">
-                            <span className="material-symbols-outlined absolute left-4 top-3.5 text-slate-500 text-lg">search</span>
+                    <div className="space-y-3">
+                        <label className="text-[10px] font-black text-primary uppercase tracking-[0.2em] ml-1 opacity-70">Job Title / Target</label>
+                        <div className="relative group/input">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within/input:text-primary transition-colors flex items-center justify-center">
+                                <span className="material-symbols-outlined text-xl">search</span>
+                            </div>
                             <input
                                 value={jobTitle}
                                 onChange={e => setJobTitle(e.target.value)}
-                                className="w-full bg-[#0f2023]/50 border border-primary/20 rounded-xl py-3.5 pl-11 pr-4 text-slate-100 placeholder:text-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none"
-                                placeholder="e.g. Senior Frontend Engineer"
+                                className="premium-input"
+                                placeholder="Senior Frontend Engineer"
                                 type="text"
                             />
                         </div>
                     </div>
-                    <div className="space-y-2.5">
-                        <label className="text-xs font-bold text-primary uppercase tracking-widest ml-1">Target Location</label>
-                        <div className="relative">
-                            <span className="material-symbols-outlined absolute left-4 top-3.5 text-slate-500 text-lg">location_on</span>
+                    <div className="space-y-3">
+                        <label className="text-[10px] font-black text-primary uppercase tracking-[0.2em] ml-1 opacity-70">Target Location</label>
+                        <div className="relative group/input">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within/input:text-primary transition-colors flex items-center justify-center">
+                                <span className="material-symbols-outlined text-xl">location_on</span>
+                            </div>
                             <input
                                 value={location}
                                 onChange={e => setLocation(e.target.value)}
-                                className="w-full bg-[#0f2023]/50 border border-primary/20 rounded-xl py-3.5 pl-11 pr-4 text-slate-100 placeholder:text-slate-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none"
-                                placeholder="e.g. Remote, USA"
+                                className="premium-input"
+                                placeholder="Remote, USA"
                                 type="text"
                             />
                         </div>
@@ -139,10 +145,10 @@ const Dashboard = () => {
                     <button
                         type="submit"
                         disabled={status !== 'idle' && status !== 'success'}
-                        className="bg-primary text-[#0f2023] font-black h-[54px] rounded-xl flex items-center justify-center gap-3 shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
+                        className="bg-primary text-[#0f2023] font-black h-[54px] rounded-xl flex items-center justify-center gap-3 shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 group/btn"
                     >
-                        <span className="material-symbols-outlined font-black">play_arrow</span>
-                        START MISSION
+                        <span className="material-symbols-outlined font-black group-hover:translate-x-1 transition-transform">play_arrow</span>
+                        <span className="tracking-widest text-xs">START MISSION</span>
                     </button>
                 </form>
             </section>
