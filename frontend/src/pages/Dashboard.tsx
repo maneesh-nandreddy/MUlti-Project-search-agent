@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 import TerminalFeed from '../components/TerminalFeed';
 import StatsGrid from '../components/StatsGrid';
@@ -8,10 +8,12 @@ import { API_BASE } from '../lib/api';
 const Dashboard = () => {
     const [jobTitle, setJobTitle] = useState('');
     const [location, setLocation] = useState('');
-    const [keywords, setKeywords] = useState('');
+    const [keywords] = useState('');
     const [status, setStatus] = useState<'idle' | 'searching' | 'evaluating' | 'generating' | 'success'>('idle');
     const [logs, setLogs] = useState<any[]>([]);
     const [progress, setProgress] = useState(0);
+    const [baseResumeText, setBaseResumeText] = useState('');
+    const [isUploading, setIsUploading] = useState(false);
 
     const addLog = (message: string, level: 'INFO' | 'SUCCESS' | 'WARN' | 'ERROR' = 'INFO', detail?: string) => {
         const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
@@ -32,7 +34,8 @@ const Dashboard = () => {
             const res = await axios.post(`${apiBase}/api/jobs/search`, {
                 job_title: jobTitle,
                 location,
-                keywords: keywords || 'General'
+                keywords: keywords || 'General',
+                resume_text: baseResumeText
             });
             const taskId = res.data.task_id;
 
@@ -82,6 +85,26 @@ const Dashboard = () => {
         }
     };
 
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await axios.post(`${API_BASE}/api/profile/upload`, formData);
+            setBaseResumeText(res.data.full_text);
+            addLog(`Intelligence Intercepted: ${file.name} processed`, 'SUCCESS');
+        } catch (err) {
+            console.error(err);
+            addLog('Failed to intercept document.', 'ERROR');
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header / Mission Brief */}
@@ -105,12 +128,56 @@ const Dashboard = () => {
             {/* Launch Section */}
             <section className="glass-panel rounded-2xl p-8 relative overflow-hidden group border-white/5 animate-glow-border">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[100px] -z-10 group-hover:bg-primary/10 transition-all duration-700"></div>
-                <div className="flex items-center gap-3 mb-8">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
-                        <span className="material-symbols-outlined text-primary text-sm font-bold">rocket</span>
+                <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                            <span className="material-symbols-outlined text-primary text-sm font-bold">rocket</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-slate-100 uppercase tracking-tight">Initiate New Agent</h3>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-100 uppercase tracking-tight">Initiate New Agent</h3>
+
+                    <div className="flex items-center gap-3">
+                        <input
+                            type="file"
+                            id="base-resume-upload"
+                            className="hidden"
+                            accept=".pdf"
+                            onChange={handleFileUpload}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => document.getElementById('base-resume-upload')?.click()}
+                            disabled={isUploading}
+                            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:bg-primary/10 transition-all text-[10px] font-black uppercase tracking-widest disabled:opacity-50"
+                        >
+                            <span className={cn("material-symbols-outlined text-sm", isUploading && "animate-spin")}>
+                                {isUploading ? 'sync' : 'upload_file'}
+                            </span>
+                            {baseResumeText ? 'Resume Loaded' : 'Upload Base Intel'}
+                        </button>
+                    </div>
                 </div>
+
+                {baseResumeText && (
+                    <div className="mb-8 animate-in fade-in zoom-in-95 duration-500">
+                        <div className="flex items-center justify-between mb-2 px-1">
+                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Intercepted Profile Data (Editable)</label>
+                            <button
+                                onClick={() => setBaseResumeText('')}
+                                className="text-[10px] font-bold text-red-400/60 hover:text-red-400 uppercase tracking-widest transition-colors"
+                            >
+                                Clear Intel
+                            </button>
+                        </div>
+                        <textarea
+                            value={baseResumeText}
+                            onChange={(e) => setBaseResumeText(e.target.value)}
+                            placeholder="Paste or upload your base resume here..."
+                            className="w-full bg-[#050b0c]/50 border border-white/5 rounded-xl p-4 text-xs font-mono text-slate-400 placeholder:text-slate-700 focus:ring-1 focus:ring-primary/30 focus:border-primary/30 transition-all outline-none min-h-[120px] terminal-scroll"
+                        />
+                    </div>
+                )}
+
                 <form onSubmit={startSearch} className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
                     <div className="space-y-3">
                         <label className="text-[10px] font-black text-primary uppercase tracking-[0.2em] ml-1 opacity-70">Job Title / Target</label>

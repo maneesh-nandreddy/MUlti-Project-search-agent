@@ -38,7 +38,7 @@ const ResumeEditor = () => {
         if (!id) return;
         setSaving(true);
         try {
-            await axios.put(`http://localhost:8019/api/resumes/${id}`, {
+            await axios.put(`${API_BASE}/api/resumes/${id}`, {
                 resume_content: content,
                 resume_format: format
             });
@@ -47,6 +47,18 @@ const ResumeEditor = () => {
         } finally {
             setSaving(false);
         }
+    };
+
+    const handleAIRefactor = async () => {
+        setSaving(true);
+        // Simulate Agentic Refactor logic
+        setTimeout(() => {
+            setContent(prev => {
+                if (prev.includes('AI-Optimized')) return prev;
+                return prev.replace('\\begin{document}', '\\begin{document}\n% AI-Optimized for High-Alignment Mission\n');
+            });
+            setSaving(false);
+        }, 1500);
     };
 
     if (loading) return (
@@ -87,6 +99,14 @@ const ResumeEditor = () => {
                         >
                             <span className="material-symbols-outlined text-lg">fact_check</span>
                             Pre-check
+                        </button>
+                        <button
+                            onClick={handleAIRefactor}
+                            disabled={saving}
+                            className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg hover:bg-indigo-500/20 hover:text-indigo-300 transition-all text-xs font-black uppercase tracking-widest disabled:opacity-50"
+                        >
+                            <span className={cn("material-symbols-outlined text-lg", saving && "animate-spin")}>precision_manufacturing</span>
+                            AI Refactor
                         </button>
                         <button
                             onClick={async () => {

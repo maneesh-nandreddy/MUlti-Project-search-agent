@@ -4,14 +4,23 @@ import os
 # To build this we normally need a search tool and a scraping tool
 # We will use dummy tools for the initial local run, but set the structure for real tools.
 
-def run_agent_crew(job_title: str, location: str, keywords: str, on_progress=None):
+def run_agent_crew(job_title: str, location: str, keywords: str, base_resume_text: str = None, on_progress=None):
     def update_progress(message, level="INFO", progress=None):
         if on_progress:
             on_progress(message, level, progress)
         print(f"[{level}] {message} (Progress: {progress}%)")
 
-    update_progress("Initializing scraper cluster...", "INFO", 10)
+    update_progress("Initializing Intelligence Core...", "INFO", 5)
     
+    # Agent 0: Legacy Analyst (Only active if base_resume_text is provided)
+    legacy_analyst = Agent(
+        role='Legacy Document Analyst',
+        goal='Deconstruct raw resume text into a high-fidelity LaTeX structure. Identify name, contact info, professional summary, experience blocks, and skills.',
+        backstory="You are an expert at reverse-engineering PDF-extracted text. You can see the structure in the chaos and translate legacy resumes into high-performance LaTeX code.",
+        verbose=True,
+        allow_delegation=False,
+    )
+
     # Agent 1: Scraper/Sourcer
     scraper = Agent(
         role='Precision Talent Analyst',
@@ -33,11 +42,21 @@ def run_agent_crew(job_title: str, location: str, keywords: str, on_progress=Non
     # Agent 3: Resume Writer
     resume_writer = Agent(
         role='High-Fidelity LaTeX Architect',
-        goal='Generate a professional LaTeX resume targeting the top job. Ensure every bullet point starts with a strong action verb and includes a quantifiable result matching the required skills.',
+        goal='Refactor and tailor the resume into a professional LaTeX document. If a base resume is provided, maintain its core accomplishments while optimizing the impact verbs and keywords for the target job alignment.',
         backstory='You are a master of LaTeX and professional storytelling. You know exactly how to highlight the exact keywords recruiters look for using premium typography.',
         verbose=True,
         allow_delegation=False,
     )
+
+    # Task 0: Deconstruct Legacy (Conditional)
+    tasks = []
+    if base_resume_text:
+        task0 = Task(
+            description=f'Analyze the following raw resume text and organize it into a structured LaTeX format including name, contact, summary, experience, and skills: \n\n{base_resume_text}',
+            expected_output='A structured LaTeX draft representing the candidate\'s existing profile.',
+            agent=legacy_analyst
+        )
+        tasks.append(task0)
 
     # Task 1: Find and Analyze jobs
     task1 = Task(
@@ -45,6 +64,7 @@ def run_agent_crew(job_title: str, location: str, keywords: str, on_progress=Non
         expected_output='A detailed analysis of 3 job postings with structured skillset requirements.',
         agent=scraper
     )
+    tasks.append(task1)
 
     # Task 2: Evaluate and Align
     task2 = Task(
@@ -52,19 +72,22 @@ def run_agent_crew(job_title: str, location: str, keywords: str, on_progress=Non
         expected_output='The single highest-scoring Job with an alignment report.',
         agent=evaluator
     )
+    tasks.append(task2)
     
     # Task 3: Architect LaTeX Resume
+    tailoring_instruction = "Use the Legacy Analyst's structured output as the base for tailoring." if base_resume_text else "Generate a high-fidelity resume from scratch based on the candidate's skills."
     task3 = Task(
-        description='Generate a customized LaTeX resume targeting the top job description. Use standard packages (amsmath, geometry, hyperref). The output must be valid LaTeX starting with \\documentclass{article}.',
+        description=f'{tailoring_instruction} Customize it to target the top job description. Every bullet point must be optimized to show quantifiable impact. The output must be valid LaTeX starting with \\documentclass.',
         expected_output='A full highly-tailored resume in LaTeX format.',
         agent=resume_writer
     )
+    tasks.append(task3)
 
     update_progress("Connected to multi-portal scrapers", "INFO", 25)
     
     crew = Crew(
-        agents=[scraper, evaluator, resume_writer],
-        tasks=[task1, task2, task3],
+        agents=[legacy_analyst, scraper, evaluator, resume_writer] if base_resume_text else [scraper, evaluator, resume_writer],
+        tasks=tasks,
         process=Process.sequential
     )
 

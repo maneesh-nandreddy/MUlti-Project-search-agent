@@ -18,6 +18,7 @@ class SearchRequest(BaseModel):
     job_title: str
     location: str
     keywords: str
+    resume_text: Optional[str] = None
 
 class ResumeUpdate(BaseModel):
     resume_content: str
@@ -29,7 +30,8 @@ async def start_job_search(request: SearchRequest):
     task = run_job_search_crew.delay(
         job_title=request.job_title,
         location=request.location,
-        keywords=request.keywords
+        keywords=request.keywords,
+        resume_text=request.resume_text
     )
     return {"task_id": task.id, "status": "processing"}
 
@@ -113,12 +115,11 @@ async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_
         for page in reader.pages:
             text += page.extract_text()
         
-        # In a real scenario, we'd send this to an AI Agent to structure it.
         # For this OS preview, we return the intercepted "intelligence".
         return {
             "status": "success",
             "filename": file.filename,
-            "parsed_highlights": text[:300] + "...",
+            "full_text": text,
             "message": "Resume data intercepted and parsed by Agentic OS Intelligence Core."
         }
     except Exception as e:
