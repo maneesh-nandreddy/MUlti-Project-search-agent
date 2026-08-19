@@ -11,7 +11,7 @@ def run_job_search_crew(self, job_title: str, location: str, keywords: str, resu
         self.update_state(
             state='PROGRESS',
             meta={
-                'message': message,
+                message': message,
                 'level': level,
                 'progress': progress
             }
