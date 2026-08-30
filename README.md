@@ -161,3 +161,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE)
+## API Documentation
+Detailed API docs will go here.
