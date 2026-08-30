@@ -27,3 +27,4 @@ celery_app.conf.beat_schedule = {
         "args": ("Senior Software Engineer", "Remote", "Python, React, AI")
     },
 }
+# increased timeout
