@@ -27,6 +27,7 @@ const App = () => {
                             <Route path="/resumes" element={<ResumeGallery />} />
                             <Route path="/resumes/edit/:id" element={<ResumeEditor />} />
                             <Route path="/resumes/new" element={<ResumeEditor />} />
+                            <Route path="/settings" element={<div className="p-20 text-center"><h2 className="text-2xl font-black text-slate-100 opacity-20 uppercase tracking-[0.5em]">Settings Panel</h2><p className="text-slate-500 mt-4 tracking-widest text-xs uppercase font-bold">Preferences coming soon...</p></div>} />
                             {/* Potential Status/Monitoring page */}
                             <Route path="/status" element={<div className="p-20 text-center"><h2 className="text-2xl font-black text-slate-100 opacity-20 uppercase tracking-[0.5em]">System Monitor Offline</h2><p className="text-slate-500 mt-4 tracking-widest text-xs uppercase font-bold">Awaiting Agentic OS Core expansion...</p></div>} />
                         </Routes>
