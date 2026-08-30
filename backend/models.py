@@ -1,6 +1,9 @@
-from sqlalchemy import Column, Integer, String, Text, Float, DateTime
-from database import Base
 import datetime
+
+from sqlalchemy import Column, DateTime, Integer, String, Text
+
+from database import Base
+
 
 class JobListing(Base):
     __tablename__ = "job_listings"

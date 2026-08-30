@@ -5,12 +5,19 @@ import StatsGrid from '../components/StatsGrid';
 import { cn } from '../lib/utils';
 import { API_BASE } from '../lib/api';
 
+interface LogEntry {
+    timestamp: string;
+    level: 'INFO' | 'SUCCESS' | 'WARN' | 'ERROR';
+    message: string;
+    detail?: string;
+}
+
 const Dashboard = () => {
     const [jobTitle, setJobTitle] = useState('');
     const [location, setLocation] = useState('');
     const [keywords] = useState('');
     const [status, setStatus] = useState<'idle' | 'searching' | 'evaluating' | 'generating' | 'success'>('idle');
-    const [logs, setLogs] = useState<any[]>([]);
+    const [logs, setLogs] = useState<LogEntry[]>([]);
     const [progress, setProgress] = useState(0);
     const [baseResumeText, setBaseResumeText] = useState('');
     const [isUploading, setIsUploading] = useState(false);
@@ -71,7 +78,7 @@ const Dashboard = () => {
                         // PENDING or other states
                         setTimeout(pollStatus, 2000);
                     }
-                } catch (e) {
+                } catch {
                     addLog('Network sync error', 'WARN', 'Attempting reconnect...');
                     setTimeout(pollStatus, 3000);
                 }
@@ -79,7 +86,7 @@ const Dashboard = () => {
 
             setTimeout(pollStatus, 1000);
 
-        } catch (error) {
+        } catch {
             addLog('Mission abort: API unreachable', 'ERROR');
             setStatus('idle');
         }

@@ -1,11 +1,13 @@
 import os
+import shutil
 import subprocess
 import tempfile
-import shutil
-from reportlab.lib.pagesizes import A4
+
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
 
 def compile_latex_to_pdf(latex_code: str) -> bytes:
     """
@@ -58,11 +60,11 @@ def generate_fallback_pdf(latex_code: str) -> bytes:
     elements = []
     
     lines = latex_code.split('\n')
-    in_itemize = False
-    
+
     for line in lines:
         line = line.strip()
-        if not line: continue
+        if not line:
+            continue
         
         # Simple parsing for the mock LaTeX generated
         if "\\textbf{" in line and "ALEX ARCHITECT" in line:
@@ -91,9 +93,8 @@ def generate_fallback_pdf(latex_code: str) -> bytes:
         elif line.startswith("\\section"):
              continue 
         elif "begin{itemize}" in line:
-            in_itemize = True
+            continue
         elif "end{itemize}" in line:
-            in_itemize = False
             elements.append(Spacer(1, 10))
         elif "\\begin" in line or "\\end" in line or "\\documentclass" in line or "\\usepackage" in line:
             continue

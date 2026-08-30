@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite3
+celerybeat-schedule
+celerybeat.pid
+tests/
+.pytest_cache/
+.coverage
+test_output.pdf
+test_latex.py
+.env
+Dockerfile
+.dockerignore

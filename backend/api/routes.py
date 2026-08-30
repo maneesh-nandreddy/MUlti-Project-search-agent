@@ -1,16 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Response
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
-from typing import List, Optional
-from worker.tasks import run_job_search_crew
-from database import engine, get_db
-import models
 import io
+from typing import Optional
+
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from pydantic import BaseModel
 from pypdf import PdfReader
-from reportlab.lib.pagesizes import A4
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from sqlalchemy.orm import Session
+
+import models
+from database import engine, get_db
+from worker.tasks import run_job_search_crew
 
 router = APIRouter()
 
@@ -37,8 +35,9 @@ async def start_job_search(request: SearchRequest):
 
 @router.get("/jobs/status/{task_id}")
 async def get_task_status(task_id: str):
-    from worker.celery_app import celery_app
     from celery.result import AsyncResult
+
+    from worker.celery_app import celery_app
     
     result = AsyncResult(task_id, app=celery_app)
     try:

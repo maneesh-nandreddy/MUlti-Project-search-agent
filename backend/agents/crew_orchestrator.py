@@ -1,8 +1,27 @@
-from crewai import Agent, Task, Crew, Process
 import os
+
+from crewai import Agent, Crew, Process, Task
+
+# Imported up front rather than at first use further down: something in the
+# crewai/langchain import or construction chain changes the process's
+# working directory as a side effect (observed under Celery's prefork
+# workers), which breaks a later cwd-relative `import models` since this
+# project has no installed package root -- only /app on sys.path via the
+# empty-string cwd entry.
+import models
+from database import SessionLocal
 
 # To build this we normally need a search tool and a scraping tool
 # We will use dummy tools for the initial local run, but set the structure for real tools.
+
+# crewai's Agent() eagerly builds a default ChatOpenAI client, which validates
+# that an API key is present even though the mocked pipeline below never
+# calls crew.kickoff(). A placeholder satisfies that check without making any
+# real API call, so local/demo runs work without an OPENAI_API_KEY. Treat an
+# empty string (e.g. an unset compose/.env variable) the same as unset.
+if not os.environ.get("OPENAI_API_KEY"):
+    os.environ["OPENAI_API_KEY"] = "sk-mock-not-configured"
+
 
 def run_agent_crew(job_title: str, location: str, keywords: str, base_resume_text: str = None, on_progress=None):
     def update_progress(message, level="INFO", progress=None):
@@ -85,7 +104,9 @@ def run_agent_crew(job_title: str, location: str, keywords: str, base_resume_tex
 
     update_progress("Connected to multi-portal scrapers", "INFO", 25)
     
-    crew = Crew(
+    # Built for the real (non-mocked) execution path below; unused while that
+    # path stays commented out and mock data is returned instead.
+    crew = Crew(  # noqa: F841
         agents=[legacy_analyst, scraper, evaluator, resume_writer] if base_resume_text else [scraper, evaluator, resume_writer],
         tasks=tasks,
         process=Process.sequential
@@ -161,9 +182,6 @@ Innovative Senior Software Engineer with over 8 years of experience in building 
     }
 
     # PERSISTENCE: Save to database
-    from database import SessionLocal
-    import models
-    
     db = SessionLocal()
     try:
         new_job = models.JobListing(

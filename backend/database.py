@@ -1,7 +1,8 @@
+import os
+
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-import os
 
 # SQLite by default for easy testing, but easy to switch to Postgres
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./job_agent.db")

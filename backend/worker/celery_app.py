@@ -1,5 +1,6 @@
-from celery import Celery
 import os
+
+from celery import Celery
 
 redis_url = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 

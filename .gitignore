@@ -22,10 +22,19 @@ node_modules/
 dist/
 dist-ssr
 *.local
+*.tsbuildinfo
+# emitted by `tsc -b` for the composite tsconfig.node.json project
+frontend/vite.config.js
 
 # Editor
 .vscode/
 .idea/
+
+# Test / coverage output
+.pytest_cache/
+.coverage
+htmlcov/
+coverage/
 
 # Temp/Output
 backend/test_output.pdf
